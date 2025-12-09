@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITS4Mobility - Vehicle Agent Emulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="terminal-container">
+        <div id="header">
+            <span id="current-time">12:00:00</span>
+            <span id="route-info">Linje 505 mot Länsmanstorget</span>
+        </div>
+
+        <div id="main-status-panel">
+            <div class="panel-label">NÄSTA HÅLLPLATS</div>
+            <div id="next-stop" class="data-display">Centrum Torg</div>
+        </div>
+
+        <div id="footer">
+            <div id="status-display" class="status-ontime">I TID</div>
+            <div id="gps-display">GPS: Lat 59.000 / Lon 18.000</div>
+        </div>
+    </div>
+
+    <script>
+        // **********************************************
+        // Steg 1: ERsÄTT DENNA LÄNK MED DIN PUBLISERADE LÄNK FRÅN GOOGLE KALKYLARK
+        // Gå till Arkiv > Dela > Publicera på webben > Välj "Kommaseparerade värden (.csv)"
+        // **********************************************
+        const DATA_URL = '[DIN_PUBLISERADE_LÄNK_HÄR]'; 
+        const UPDATE_INTERVAL_MS = 3000; // Uppdatera var 3:e sekund
+        let routeData = [];
+        let currentStep = 0;
+
+        /** Läser in data från det publicerade Google Kalkylarket (som CSV) */
+        async function loadRouteData() {
+            try {
+                const response = await fetch(DATA_URL);
+                const csvText = await response.text();
+                
+                // Splittar CSV till rader och sedan till kolumner
+                const lines = csvText.trim().split('\n');
+                // Ignorerar rubrikraden (lines[0])
+                routeData = lines.slice(1).map(line => {
+                    // Antar att data är kommaseparerad (CSV)
+                    const [lat, lon, nextStop, status, routeInfo] = line.split(',');
+                    return { lat, lon, nextStop: nextStop.trim(), status: status.trim(), routeInfo: routeInfo.trim() };
+                });
+                console.log("Ruttdata laddad:", routeData);
+
+            } catch (error) {
+                console.error("Kunde inte ladda data från Kalkylarket. Kontrollera länken och publiceringsinställningarna.", error);
+            }
+        }
+
+        /** Uppdaterar det visuella gränssnittet baserat på aktuell rad i Kalkylarket */
+        function updateTerminal() {
+            if (routeData.length === 0) return;
+
+            const current = routeData[currentStep % routeData.length];
+
+            // 1. UPPDATERA DATA
+            document.getElementById('next-stop').textContent = current.nextStop;
+            document.getElementById('gps-display').textContent = `GPS: Lat ${current.lat} / Lon ${current.lon}`;
+            document.getElementById('route-info').textContent = current.routeInfo;
+            
+            // 2. UPPDATERA STATUS (färg)
+            const statusDisplay = document.getElementById('status-display');
+            statusDisplay.textContent = current.status;
+            
+            // Nollställ klasser
+            statusDisplay.className = ''; 
+            
+            // Sätt ny klass baserat på status
+            if (current.status.includes('FÖRSENAD')) {
+                statusDisplay.classList.add('status-delayed');
+            } else if (current.status.includes('I TID')) {
+                statusDisplay.classList.add('status-ontime');
+            } else if (current.status.includes('TIDIG')) {
+                statusDisplay.classList.add('status-early');
+            }
+
+            // Gå till nästa steg (loopar tillbaka när datan är slut)
+            currentStep++;
+        }
+
+        /** Startar klocka och simulering */
+        function initSimulation() {
+            // Ladda in ruttdata först
+            loadRouteData().then(() => {
+                // Starta simuleringen efter att datan är laddad
+                setInterval(updateTerminal, UPDATE_INTERVAL_MS);
+            });
+            
+            // Uppdatera klockan varje sekund
+            setInterval(() => {
+                document.getElementById('current-time').textContent = new Date().toLocaleTimeString('sv-SE', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            }, 1000);
+        }
+
+        initSimulation();
+    </script>
+</body>
+</html>

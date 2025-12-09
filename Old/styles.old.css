@@ -1,0 +1,96 @@
+/* Grundläggande stil för terminal-look */
+body {
+    background-color: #111;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace; /* Monospaced ger en robust känsla */
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+#terminal-container {
+    width: 90%;
+    max-width: 800px;
+    height: 60vh;
+    border: 8px solid #333; /* Tjock ram */
+    background-color: #000;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Header/Tid och Ruttinformation */
+#header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: #222;
+    border-bottom: 2px solid #555;
+    font-size: 1.2em;
+    color: #ffd700; /* Guld/gul färg för tidsinfo */
+}
+
+/* Huvudstatuspanel */
+#main-status-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.panel-label {
+    font-size: 1.5em;
+    color: #aaa;
+    margin-bottom: 10px;
+}
+
+#next-stop {
+    font-size: 5em; /* Mycket stor text för nästa stopp */
+    font-weight: bold;
+    color: #00ff40; /* Grön färg för att markera viktigt */
+    text-shadow: 0 0 5px rgba(0, 255, 64, 0.7);
+    text-align: center;
+}
+
+/* Footer/Status och GPS */
+#footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: #222;
+    border-top: 2px solid #555;
+    font-size: 1.1em;
+}
+
+#gps-display {
+    color: #aaa;
+}
+
+/* Färgkoder för STATUS */
+#status-display {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    min-width: 150px;
+    text-align: center;
+}
+
+.status-ontime {
+    background-color: #008000; /* Grön bakgrund */
+    color: white;
+}
+
+.status-delayed {
+    background-color: #ff4500; /* Orange/Röd bakgrund */
+    color: white;
+}
+
+.status-early {
+    background-color: #00008b; /* Mörkblå bakgrund */
+    color: white;
+}

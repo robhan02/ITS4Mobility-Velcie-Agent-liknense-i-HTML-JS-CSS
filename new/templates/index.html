@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITS4Mobility - Vehicle Agent Emulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        /* CSS inlagd här för snabbhet. Normalt i styles.css */
+        /* Importera stilar från styles.css som du skapade i nästa steg! */
+    </style>
+</head>
+<body>
+
+    <div id="terminal-container">
+        
+        <div id="header">
+            <span id="current-time">12:00:00</span>
+            <span id="route-info">Laddar rutt...</span>
+        </div>
+
+        <div id="main-status-panel">
+            <div class="panel-label">NÄSTA HÅLLPLATS</div>
+            <div id="next-stop" class="data-display">--</div>
+        </div>
+
+        <div id="footer">
+            <div id="status-display" class="status-ontime">Laddar...</div>
+            <div id="gps-display">GPS: Lat 0.000000 / Lon 0.000000</div>
+        </div>
+        
+    </div>
+
+    <script>
+        const UPDATE_INTERVAL_MS = 3000; // Måste matcha Python-loopen (3 sek)
+        
+        /** Uppdaterar det visuella gränssnittet genom att hämta data från Flask-serverns API */
+        async function fetchAndUpdateTerminal() {
+            try {
+                // Anropar /api/status endpointen i din main.py
+                const response = await fetch('/api/status'); 
+                const current = await response.json();
+
+                // 1. UPPDATERA DATA
+                document.getElementById('next-stop').textContent = current.next_stop;
+                document.getElementById('gps-display').textContent = `GPS: Lat ${current.lat.toFixed(6)} / Lon ${current.lon.toFixed(6)}`;
+                document.getElementById('route-info').textContent = current.route_info;
+                
+                // 2. UPPDATERA STATUS (färg)
+                const statusDisplay = document.getElementById('status-display');
+                statusDisplay.textContent = current.status;
+                
+                // Nollställ klasser och sätt ny klass baserat på status för färgändring
+                statusDisplay.className = ''; 
+                statusDisplay.classList.add('status-base');
+
+                if (current.status.includes('FÖRSENAD')) {
+                    statusDisplay.classList.add('status-delayed');
+                } else if (current.status.includes('I TID') || current.status.includes('NÄRMAR')) {
+                    statusDisplay.classList.add('status-ontime');
+                } else if (current.status.includes('TIDIG')) {
+                    statusDisplay.classList.add('status-early');
+                } else if (current.status.includes('SLUT')) {
+                    statusDisplay.classList.add('status-offduty');
+                }
+
+            } catch (error) {
+                // Detta meddelande visas om Python-servern inte körs
+                console.error("Kunde inte hämta data från Agenten. Kontrollera att main.py körs.", error);
+                document.getElementById('status-display').textContent = "FEL: Ingen Agent-data";
+                document.getElementById('status-display').classList.add('status-error');
+            }
+        }
+
+        /** Startar klocka och simulering */
+        function initSimulation() {
+            // Uppdatera terminalen baserat på API-anrop var 3:e sekund
+            setInterval(fetchAndUpdateTerminal, UPDATE_INTERVAL_MS);
+            
+            // Uppdatera klockan varje sekund
+            setInterval(() => {
+                document.getElementById('current-time').textContent = new Date().toLocaleTimeString('sv-SE', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            }, 1000);
+
+             // Kör uppdateringen direkt vid start
+            fetchAndUpdateTerminal(); 
+        }
+
+        initSimulation();
+    </script>
+</body>
+</html>
